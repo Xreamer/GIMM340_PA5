@@ -7,8 +7,8 @@ const app = express();
 
 app.use(express.json());
 
-app.post("/api/sensor", async (req, res) => {
-    console.log("Received sensor data:", req.body);
+app.post("/api/distance-sensor", async (req, res) => {
+    console.log("Received distance sensor data:", req.body);
     try {
         const insertSql = `
             INSERT INTO arduino (duration, distance)
@@ -18,10 +18,28 @@ app.post("/api/sensor", async (req, res) => {
             req.body.duration,
             req.body.distance,
         ]);
-        res.status(201).json({ message: 'Sensor data successfully added to the database! ＼(＾▽＾)／' });
+        res.status(201).json({ message: 'Distance sensor data successfully added to the database! ＼(＾▽＾)／' });
     } catch (error) {
-        console.error("Error adding sensor data:", error);
-        res.status(500).json({ message: "Error adding sensor data" });
+        console.error("Error adding distance sensor data:", error);
+        res.status(500).json({ message: "Error adding distance sensor data" });
+    }
+});
+
+app.post("/api/dht-sensor", async (req, res) => {
+    console.log("Received DHT sensor data:", req.body);
+    try {
+        const insertSql = `
+            INSERT INTO sensor_data (temperature, humidity)
+            VALUES (?, ?)
+        `;
+        const result = await query(insertSql, [
+            req.body.temperature,
+            req.body.humidity,
+        ]);
+        res.status(201).json({ message: 'DHT sensor data successfully added to the database! ＼(＾▽＾)／' });
+    } catch (error) {
+        console.error("Error adding DHT sensor data:", error);
+        res.status(500).json({ message: "Error adding DHT sensor data" });
     }
 });
 
